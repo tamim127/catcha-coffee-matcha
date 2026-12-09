@@ -1013,7 +1013,8 @@ em {
   border-left: 1px solid rgba(58, 35, 25, 0.25);
   padding-left: 32px;
 }
-.site-footer h4 {
+.site-footer h4,
+.site-footer .site-footer__h {
   font-family: var(--sans);
   font-size: 0.72rem;
   letter-spacing: 0.22em;

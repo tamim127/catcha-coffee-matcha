@@ -27,9 +27,43 @@ dashboard, reload the site, and the change is there — no rebuild, no redeploy.
 | 12 | Logo, phone, Instagram and footer line read from `SiteSettings` | Done |
 | 13 | Photos served from the Wix CDN, not bundled with the site | Done |
 | 14 | Built, deployed and verified on the live site | Done |
+| 15 | Every page reachable by direct link (no 404 on `/about`) | Done |
+| 16 | Per-page title, description, canonical, Open Graph and Twitter tags | Done |
+| 17 | `robots.txt`, `sitemap.xml` and business structured data | Done |
+| 18 | Content load retries, and fails to a branded screen with a retry button | Done |
+| 19 | Accessibility: alt text, link names, heading order, skip link, landmarks | Done |
+| 20 | Mobile checked at 375px — no sideways scroll, menu and form work | Done |
 
 Verified live: a heading changed in the CMS appeared on the live site on the next reload, and a
 form filled in on the live site arrived in Forms & Submissions (both test rows removed afterwards).
+
+### Page URLs
+
+Wix serves uploaded files exactly as they are and does not fall back to `index.html`, so a
+single-page app 404s on a direct hit. `/about/` is redirected to `/about`, which then 404s, so a
+folder index does not work either. The pages are therefore real files at the paths the links use:
+
+| Page | URL |
+|---|---|
+| Home | `/` |
+| Menu & Services | `/menu-services.html` |
+| About | `/about.html` |
+| Contact | `/contact.html` |
+
+`scripts/prerender.mjs` writes them after `vite build`, each with that page's own SEO tags read
+from the CMS. Add a page by adding a row to `ROUTES` there and a `<Route>` in `src/App.tsx`.
+
+### Still to do, when you are ready
+
+- **Contact details.** `SiteSettings.email` and `SiteSettings.location` are empty, so the site
+  hides those lines. Fill them in and they appear.
+- **Custom domain.** Connect it in the Wix dashboard, then rebuild with the domain so the canonical
+  URLs, `sitemap.xml` and `robots.txt` point at it:
+  `SITE_URL=https://catcha.sa npm run build`
+- **The "Built on Wix Headless" badge** at the bottom of the live site is Wix's own; it goes away on
+  a paid Wix plan.
+- A few `AppId ... does not expose function correctly` errors appear in the browser console. They
+  come from Wix's own injected site scripts, not from this site's code.
 
 ---
 
@@ -106,6 +140,7 @@ the Media Manager's own `wix:image://` references as well as plain links.
 | `src/wix/media.ts` | Turns a CMS image field into a URL |
 | `src/components/Rich.tsx` | Renders the `*script*` / `_italic_` / newline markup |
 | `src/components/Icon.tsx` | Maps an icon name to its icon |
+| `scripts/prerender.mjs` | Writes the route files, 404.html, sitemap.xml and robots.txt after the build |
 
 The client id in `config.ts` is public by design: it only ever mints a visitor token, which can read
 these collections and create a form submission. It gives no dashboard access.

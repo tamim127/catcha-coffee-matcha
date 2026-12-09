@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { wixFetch } from './client';
 import type {
   Drink,
@@ -49,84 +49,111 @@ interface ContentState {
   content: SiteContent;
   loading: boolean;
   error: string | null;
+  /** Load the content again after a failure. */
+  retry: () => void;
 }
 
-const ContentContext = createContext<ContentState>({ content: EMPTY, loading: true, error: null });
+const ContentContext = createContext<ContentState>({
+  content: EMPTY,
+  loading: true,
+  error: null,
+  retry: () => {},
+});
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * Loads every collection once, in parallel, and keeps it for the whole visit. Page navigation is
  * then instant and a change in the Wix dashboard shows on the next page load.
  */
 export function WixContentProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<ContentState>({ content: EMPTY, loading: true, error: null });
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  const [state, setState] = useState<Omit<ContentState, 'retry'>>({
+    content: EMPTY,
+    loading: true,
+    error: null,
+  });
 
   useEffect(() => {
     let cancelled = false;
+    setState((s) => ({ ...s, loading: true, error: null }));
+
+    const loadAll = async (): Promise<SiteContent> => {
+      const [
+        settings,
+        home,
+        about,
+        menu,
+        contact,
+        drinks,
+        menuCollections,
+        eventTypes,
+        features,
+        faqs,
+        moments,
+        gallery,
+        occasions,
+      ] = await Promise.all([
+        queryItems<SiteSettings>('SiteSettings', 1),
+        queryItems<Section>('HomePage'),
+        queryItems<Section>('AboutPage'),
+        queryItems<Section>('MenuPage'),
+        queryItems<Section>('ContactPage'),
+        queryItems<Drink>('Drinks'),
+        queryItems<MenuCollection>('MenuCollections'),
+        queryItems<EventType>('EventTypes'),
+        queryItems<Feature>('Features'),
+        queryItems<Faq>('Faqs'),
+        queryItems<Moment>('Moments'),
+        queryItems<GalleryPhoto>('Gallery'),
+        queryItems<Occasion>('Occasions'),
+      ]);
+
+      return {
+        settings: settings[0] ?? {},
+        home: byOrder(home),
+        about: byOrder(about),
+        menu: byOrder(menu),
+        contact: byOrder(contact),
+        drinks: byOrder(drinks),
+        menuCollections: byOrder(menuCollections),
+        eventTypes: byOrder(eventTypes),
+        features: byOrder(features),
+        faqs: byOrder(faqs),
+        moments: byOrder(moments),
+        gallery: byOrder(gallery),
+        occasions: byOrder(occasions),
+      };
+    };
 
     (async () => {
-      try {
-        const [
-          settings,
-          home,
-          about,
-          menu,
-          contact,
-          drinks,
-          menuCollections,
-          eventTypes,
-          features,
-          faqs,
-          moments,
-          gallery,
-          occasions,
-        ] = await Promise.all([
-          queryItems<SiteSettings>('SiteSettings', 1),
-          queryItems<Section>('HomePage'),
-          queryItems<Section>('AboutPage'),
-          queryItems<Section>('MenuPage'),
-          queryItems<Section>('ContactPage'),
-          queryItems<Drink>('Drinks'),
-          queryItems<MenuCollection>('MenuCollections'),
-          queryItems<EventType>('EventTypes'),
-          queryItems<Feature>('Features'),
-          queryItems<Faq>('Faqs'),
-          queryItems<Moment>('Moments'),
-          queryItems<GalleryPhoto>('Gallery'),
-          queryItems<Occasion>('Occasions'),
-        ]);
-
-        if (cancelled) return;
-        setState({
-          loading: false,
-          error: null,
-          content: {
-            settings: settings[0] ?? {},
-            home: byOrder(home),
-            about: byOrder(about),
-            menu: byOrder(menu),
-            contact: byOrder(contact),
-            drinks: byOrder(drinks),
-            menuCollections: byOrder(menuCollections),
-            eventTypes: byOrder(eventTypes),
-            features: byOrder(features),
-            faqs: byOrder(faqs),
-            moments: byOrder(moments),
-            gallery: byOrder(gallery),
-            occasions: byOrder(occasions),
-          },
-        });
-      } catch (err) {
-        if (cancelled) return;
-        setState({ content: EMPTY, loading: false, error: (err as Error).message });
+      // One quiet retry first: a single dropped request should not cost the visitor the page.
+      let lastError: unknown;
+      for (let i = 0; i < 2; i++) {
+        try {
+          const content = await loadAll();
+          if (cancelled) return;
+          setState({ content, loading: false, error: null });
+          return;
+        } catch (err) {
+          lastError = err;
+          if (cancelled) return;
+          if (i === 0) await wait(900);
+        }
       }
+      if (cancelled) return;
+      setState({ content: EMPTY, loading: false, error: (lastError as Error).message });
     })();
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
-  return <ContentContext.Provider value={state}>{children}</ContentContext.Provider>;
+  const value = useMemo<ContentState>(() => ({ ...state, retry }), [state, retry]);
+
+  return <ContentContext.Provider value={value}>{children}</ContentContext.Provider>;
 }
 
 export function useContent(): ContentState {

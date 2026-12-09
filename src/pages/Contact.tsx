@@ -204,7 +204,7 @@ export function Contact() {
         <ul className="c-occasions__grid" data-stagger>
           {occasions.map((o) => (
             <li key={o.title}>
-              <Link to={o.link ?? '/menu-services#services'} className="occasion">
+              <Link to={o.link ?? '/menu-services.html#services'} className="occasion">
                 <img src={imageUrl(o.image) ?? undefined} alt="" loading="lazy" />
                 <span className="occasion__icon">
                   <Icon name={o.icon} size={18} />
@@ -252,7 +252,7 @@ export function Contact() {
         titleId="contact-cta"
         title={<Rich text={cta.heading} />}
         aside={cta.aside}
-        to={cta.ctaUrl ?? '/contact#inquiry'}
+        to={cta.ctaUrl ?? '/contact.html#inquiry'}
         label={cta.ctaLabel ?? ''}
         background={imageUrl(cta.image)}
       />

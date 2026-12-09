@@ -14,7 +14,7 @@ import { WixContentProvider, useContent } from './wix/content';
  * each page complete — no half-drawn page, and no heading re-rendered under GSAP.
  */
 function ContentGate() {
-  const { loading, error } = useContent();
+  const { loading, error, retry } = useContent();
 
   if (loading) {
     return (
@@ -29,7 +29,13 @@ function ContentGate() {
     return (
       <div className="boot-screen boot-screen--error" role="alert">
         <img className="boot-screen__logo" src="/images/catcha-logo.png" alt="Catcha" width={608} height={376} />
-        <p>We couldn't load the site content just now. Please refresh the page.</p>
+        <p>We couldn't load the site content just now. Check your connection and try again.</p>
+        <button type="button" className="btn" onClick={retry}>
+          Try again
+        </button>
+        <a className="boot-screen__alt" href="https://www.instagram.com/catcha.sa/" target="_blank" rel="noopener noreferrer">
+          Or message us on Instagram
+        </a>
       </div>
     );
   }
@@ -37,10 +43,16 @@ function ContentGate() {
   return (
     <Routes>
       <Route element={<Layout />}>
+        {/*
+          Wix static hosting serves uploaded files literally — it has no single-page-app
+          fallback, so /about would 404 on a direct hit. Each route is a real file
+          (dist/about.html, written by scripts/prerender.mjs), and the paths match.
+        */}
         <Route index element={<Home />} />
-        <Route path="menu-services" element={<MenuServices />} />
-        <Route path="about" element={<About />} />
-        <Route path="contact" element={<Contact />} />
+        <Route path="index.html" element={<Home />} />
+        <Route path="menu-services.html" element={<MenuServices />} />
+        <Route path="about.html" element={<About />} />
+        <Route path="contact.html" element={<Contact />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
