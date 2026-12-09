@@ -1,84 +1,76 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  CalendarCheck,
-  ConciergeBell,
-  Coffee,
-  Gem,
-  Heart,
-  Lightbulb,
-  Smile,
-  Users,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Seo } from '../components/Seo';
+import { Icon } from '../components/Icon';
+import { Rich, lines } from '../components/Rich';
 import { useSiteAnimations } from '../motion/useSiteAnimations';
-import { images } from '../data/assets';
-
-const values = [
-  { icon: <Gem size={22} />, name: 'Quality', text: 'Premium ingredients, thoughtful craft, and consistent excellence.' },
-  { icon: <Lightbulb size={22} />, name: 'Creativity', text: 'Inventive drinks, seasonal ideas, and beautiful presentation.' },
-  { icon: <Smile size={22} />, name: 'Joy', text: 'Bringing happiness in the little moments, one cup at a time.' },
-  { icon: <Users size={22} />, name: 'Connection', text: 'Creating spaces for people to gather, celebrate, and belong.' },
-  { icon: <Heart size={22} />, name: 'Hospitality', text: 'Warm, attentive service that makes everyone feel valued and cared for.' },
-];
-
-const team = [
-  { icon: <Coffee size={20} />, title: 'Attentive Service', text: 'Warm, professional, and detail-oriented.' },
-  { icon: <ConciergeBell size={20} />, title: 'Beautiful Presentation', text: 'Drinks that look as good as they taste.' },
-  { icon: <CalendarCheck size={20} />, title: 'Event-Ready', text: 'Reliable, flexible, and experienced in all types of gatherings.' },
-];
-
-const identity = [
-  { src: images.icedMatchaTop, alt: 'Iced matcha from above', shape: 'round' },
-  { src: images.coffeeTexture, alt: 'Iced coffee close-up', shape: 'soft' },
-  { src: images.pinkCupGlove, alt: 'Matcha in a pink-lid Catcha cup', shape: 'soft' },
-  { src: images.cottonCandyCup, alt: 'Pink cotton candy matcha', shape: 'soft' },
-  { src: images.creamyMatchaCup, alt: 'Creamy matcha in a Catcha cup', shape: 'round' },
-];
+import { useFeatures, useGallery, usePageSections } from '../wix/content';
+import { imageUrl } from '../wix/media';
 
 export function About() {
   const ref = useRef<HTMLDivElement>(null);
   useSiteAnimations(ref);
 
+  const { section } = usePageSections('about');
+  const values = useFeatures('about-values');
+  const team = useFeatures('about-team');
+  const carePhotos = useGallery('about-care');
+  const identity = useGallery('about-identity');
+
+  const hero = section('hero');
+  const story = section('story');
+  const mission = section('mission');
+  const vision = section('vision');
+  const valuesSection = section('values');
+  const care = section('care');
+  const events = section('events');
+  const teamSection = section('team');
+  const identitySection = section('identity');
+  const cta = section('cta');
+
+  const heroLines = lines(hero.heading);
+  const [quote, attribution] = (teamSection.aside ?? '').split('|');
+
   return (
     <div ref={ref} className="home about">
-      <Seo
-        title="About Catcha | Coffee, Matcha & Memorable Experiences"
-        description="Learn about Catcha, a coffee and matcha beverage experience brand that brings creativity, care and joy to gatherings and events."
-      />
+      <Seo title={hero.seoTitle} description={hero.seoDescription} />
 
       {/* 01 Hero — same full-bleed treatment as Home */}
       <section className="h-hero" aria-labelledby="about-title">
         <div className="h-hero__media" aria-hidden="true">
-          <img data-zoom src={images.heroMatchaPour} alt="" width={1080} height={1350} />
+          {imageUrl(hero.image) && <img data-zoom src={imageUrl(hero.image)!} alt="" width={1080} height={1350} />}
         </div>
         <div className="h-hero__fade" aria-hidden="true" />
 
         <div className="container h-hero__inner">
           <div className="h-hero__copy">
-            <span className="eyebrow" data-intro>
-              About Catcha
-            </span>
+            {hero.eyebrow && (
+              <span className="eyebrow" data-intro>
+                {hero.eyebrow}
+              </span>
+            )}
             <h1 id="about-title" className="h-hero__title">
-              <span data-intro className="h-hero__l1">
-                About
-              </span>
-              <span data-intro className="script a-hero__script">
-                Catcha
-              </span>
+              {heroLines.map((line, i) => (
+                <span key={i} data-intro className={i === 0 ? 'h-hero__l1' : 'h-hero__l2'}>
+                  {line}
+                </span>
+              ))}
             </h1>
             <p data-intro className="h-hero__lead">
-              A beverage experience brand that brings together specialty coffee, premium matcha, and the art of creating
-              memorable moments—one cup at a time.
+              {hero.body}
             </p>
             <div data-intro className="h-hero__actions">
-              <a className="btn btn--sm" href="#story">
-                Explore Our Story <ArrowRight size={16} aria-hidden="true" />
-              </a>
-              <Link className="btn btn--sm btn--outline" to="/contact#inquiry">
-                Inquire for Your Event
-              </Link>
+              {hero.ctaLabel && hero.ctaUrl && (
+                <a className="btn btn--sm" href={hero.ctaUrl}>
+                  {hero.ctaLabel} <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              )}
+              {hero.ctaLabel2 && hero.ctaUrl2 && (
+                <Link className="btn btn--sm btn--outline" to={hero.ctaUrl2}>
+                  {hero.ctaLabel2}
+                </Link>
+              )}
             </div>
           </div>
 
@@ -99,64 +91,60 @@ export function About() {
             </clipPath>
           </defs>
           <path d="M0 96 C220 70 420 132 700 122 C960 112 1180 70 1440 80 L1440 170 L0 170 Z" fill="var(--cream)" />
-          <g clipPath="url(#about-ribbon)">
-            <image href={images.matchaTexture} x="900" y="-120" width="560" height="420" preserveAspectRatio="xMidYMid slice" />
-          </g>
+          {imageUrl(hero.image2) && (
+            <g clipPath="url(#about-ribbon)">
+              <image href={imageUrl(hero.image2)!} x="900" y="-120" width="560" height="420" preserveAspectRatio="xMidYMid slice" />
+            </g>
+          )}
         </svg>
       </section>
 
       {/* 02 Story */}
       <section className="h-story" id="story" aria-labelledby="story-title" style={{ scrollMarginTop: 120 }}>
-        <div className="h-story__cup" data-spin>
-          <img src={images.icedMatchaTop} alt="Iced matcha from above" width={1080} height={1080} />
-        </div>
+        {imageUrl(story.image) && (
+          <div className="h-story__cup" data-spin>
+            <img src={imageUrl(story.image)!} alt={story.imageAlt ?? ''} width={1080} height={1080} />
+          </div>
+        )}
         <div className="container h-story__grid">
           <div className="h-story__head" data-reveal>
-            <span className="eyebrow">The Catcha Story</span>
+            <span className="eyebrow">{story.eyebrow}</span>
             <h2 id="story-title">
-              More than drinks —
-              <br />
-              <span className="script">Catcha</span> <em>is a beverage experience brand.</em>
+              <Rich text={story.heading} />
             </h2>
           </div>
           <span className="v-rule" aria-hidden="true" />
           <p className="h-story__text" data-reveal>
-            Catcha Coffee &amp; Matcha was born from a love for exceptional drinks and meaningful gatherings. We craft coffee and
-            matcha experiences that do more than refresh — they bring people together, elevate events, and turn everyday
-            moments into something memorable.
+            {story.body}
           </p>
-          <a href="#values" className="circle-btn" aria-label="See our values" data-reveal>
-            <ArrowRight size={18} aria-hidden="true" />
-          </a>
+          {story.ctaUrl && (
+            <a href={story.ctaUrl} className="circle-btn" aria-label={story.ctaLabel ?? 'See our values'} data-reveal>
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
+          )}
         </div>
       </section>
 
       {/* 03 Mission & vision */}
       <section className="a-mv" aria-labelledby="mission-title">
         <div className="a-mv__img" data-slide="left">
-          <img src={images.coconutMatchaPour} alt="Matcha poured over fresh coconut halves" loading="lazy" />
+          {imageUrl(mission.image) && <img src={imageUrl(mission.image)!} alt={mission.imageAlt ?? ''} loading="lazy" />}
         </div>
         <div className="a-mv__cols">
           <div data-reveal>
-            <span className="eyebrow">Our Mission</span>
+            <span className="eyebrow">{mission.eyebrow}</span>
             <h2 id="mission-title">
-              <em>To create exceptional coffee and matcha experiences</em>
+              <Rich text={mission.heading} />
             </h2>
-            <p>
-              through quality drinks, thoughtful presentation, and genuine hospitality that make every event and gathering
-              more special.
-            </p>
+            <p>{mission.body}</p>
           </div>
           <span className="v-rule" aria-hidden="true" />
           <div data-reveal>
-            <span className="eyebrow">Our Vision</span>
+            <span className="eyebrow">{vision.eyebrow}</span>
             <h2>
-              <em>To be the go-to beverage experience brand</em>
+              <Rich text={vision.heading} />
             </h2>
-            <p>
-              for events and celebrations, known for our elevated drinks, distinctive pink-and-green identity, and the joy we
-              bring to people and their moments.
-            </p>
+            <p>{vision.body}</p>
           </div>
         </div>
       </section>
@@ -166,21 +154,20 @@ export function About() {
         <div className="container">
           <div className="a-values__head">
             <div data-reveal>
-              <span className="eyebrow">Our Values</span>
+              <span className="eyebrow">{valuesSection.eyebrow}</span>
               <h2 id="values-title">
-                The heart of <span className="script">Catcha.</span>
+                <Rich text={valuesSection.heading} />
               </h2>
             </div>
-            <p data-reveal>
-              More than what we serve, it's how we serve — these are the values that guide every cup, every event, and every
-              experience.
-            </p>
+            <p data-reveal>{valuesSection.body}</p>
           </div>
           <ul className="a-values__grid" data-stagger>
             {values.map((v) => (
-              <li key={v.name} className="a-value">
-                <span className="a-value__icon">{v.icon}</span>
-                <h3>{v.name}</h3>
+              <li key={v.title} className="a-value">
+                <span className="a-value__icon">
+                  <Icon name={v.icon} />
+                </span>
+                <h3>{v.title}</h3>
                 <p>{v.text}</p>
               </li>
             ))}
@@ -193,33 +180,31 @@ export function About() {
         <div className="container a-care__grid">
           <div>
             <span className="eyebrow" data-reveal>
-              The Preparation Experience
+              {care.eyebrow}
             </span>
             <h2 id="care-title" data-reveal>
-              Crafted
-              <br />
-              with <span className="script">care.</span>
+              <Rich text={care.heading} />
             </h2>
-            <p data-reveal>
-              From whisking vibrant matcha to brewing rich, aromatic coffee, every drink is prepared with precision, passion, and
-              an eye for detail.
-            </p>
-            <div data-reveal>
-              <Link className="btn btn--sm" to="/menu-services#menu">
-                See Our Drinks <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
+            <p data-reveal>{care.body}</p>
+            {care.ctaLabel && care.ctaUrl && (
+              <div data-reveal>
+                <Link className="btn btn--sm" to={care.ctaUrl}>
+                  {care.ctaLabel} <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            )}
           </div>
           <div className="a-care__photos">
-            <div className="a-care__photo" style={{ ['--tilt' as string]: '-4deg' }} data-rotate-in>
-              <img src={images.matchaTexture} alt="Freshly whisked matcha close-up" loading="lazy" />
-            </div>
-            <div className="a-care__photo a-care__photo--tall" style={{ ['--tilt' as string]: '2deg' }} data-rotate-in>
-              <img src={images.cottonCandyCup} alt="Matcha poured over pink cotton candy milk" loading="lazy" />
-            </div>
-            <div className="a-care__photo" style={{ ['--tilt' as string]: '4deg' }} data-rotate-in>
-              <img src={images.coffeeTexture} alt="Iced coffee close-up" loading="lazy" />
-            </div>
+            {carePhotos.map((p, i) => (
+              <div
+                key={`${p.image ?? ''}${i}`}
+                className={`a-care__photo${p.shape === 'tall' ? ' a-care__photo--tall' : ''}`}
+                style={{ ['--tilt' as string]: `${p.tilt ?? 0}deg` }}
+                data-rotate-in
+              >
+                <img src={imageUrl(p.image) ?? undefined} alt={p.imageAlt ?? ''} loading="lazy" />
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -227,107 +212,104 @@ export function About() {
       {/* 06 Events */}
       <section className="h-events" aria-labelledby="events-title">
         <div className="h-events__left" data-slide="left">
-          <img src={images.eventGuestsMatcha} alt="Guests holding Catcha matcha drinks at a wedding" loading="lazy" />
+          {imageUrl(events.image) && <img src={imageUrl(events.image)!} alt={events.imageAlt ?? ''} loading="lazy" />}
         </div>
         <div className="h-events__copy">
           <span className="eyebrow" data-reveal>
-            Catcha at Events
+            {events.eyebrow}
           </span>
           <h2 id="events-title" data-reveal>
-            More than a drink —
-            <br />
-            a shared experience.
+            <Rich text={events.heading} />
           </h2>
-          <p data-reveal>
-            From intimate gatherings to grand celebrations, Catcha brings a refreshing, stylish, and interactive beverage
-            experience that guests truly remember.
-          </p>
-          <div data-reveal>
-            <Link className="btn btn--sm" to="/menu-services#services">
-              Explore Event Catering <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
+          <p data-reveal>{events.body}</p>
+          {events.ctaLabel && events.ctaUrl && (
+            <div data-reveal>
+              <Link className="btn btn--sm" to={events.ctaUrl}>
+                {events.ctaLabel} <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          )}
         </div>
         <div className="h-events__right" data-slide="right">
-          <img src={images.coffeePour} alt="Coffee poured over milk and ice from a pink espresso machine" loading="lazy" />
+          {imageUrl(events.image2) && <img src={imageUrl(events.image2)!} alt={events.image2Alt ?? ''} loading="lazy" />}
         </div>
       </section>
 
       {/* 07 Team */}
       <section className="a-team" aria-labelledby="team-title">
         <div className="a-team__img" data-slide="left">
-          <img src={images.staffApronTray} alt="Catcha team member serving a tray of drinks" loading="lazy" />
+          {imageUrl(teamSection.image) && (
+            <img src={imageUrl(teamSection.image)!} alt={teamSection.imageAlt ?? ''} loading="lazy" />
+          )}
         </div>
         <div className="a-team__copy">
           <span className="eyebrow" data-reveal>
-            Our Team &amp; Service
+            {teamSection.eyebrow}
           </span>
           <h2 id="team-title" data-reveal>
-            The people behind
-            <br />
-            your <span className="script">Catcha</span> experience.
+            <Rich text={teamSection.heading} />
           </h2>
-          <p data-reveal>
-            A passionate team that loves coffee, matcha, and people. We're here to deliver not just great drinks, but a
-            seamless, attentive, and beautifully presented experience from first pour to last cup.
-          </p>
+          <p data-reveal>{teamSection.body}</p>
           <ul className="a-team__list" data-stagger>
             {team.map((t) => (
               <li key={t.title}>
-                <span className="a-team__icon">{t.icon}</span>
+                <span className="a-team__icon">
+                  <Icon name={t.icon} size={20} />
+                </span>
                 <h3>{t.title}</h3>
                 <p>{t.text}</p>
               </li>
             ))}
           </ul>
         </div>
-        <blockquote className="a-quote" data-slide="right">
-          <span className="a-quote__mark" aria-hidden="true">
-            “
-          </span>
-          <p>We believe great drinks do more than refresh — they bring people together.”</p>
-          <footer>The Catcha Team</footer>
-        </blockquote>
+        {quote && (
+          <blockquote className="a-quote" data-slide="right">
+            <span className="a-quote__mark" aria-hidden="true">
+              “
+            </span>
+            <p>{quote}</p>
+            {attribution && <footer>{attribution}</footer>}
+          </blockquote>
+        )}
       </section>
 
       {/* 08 Identity */}
       <section className="a-identity" aria-labelledby="identity-title">
         <ul className="a-identity__photos" data-stagger>
-          {identity.map((p) => (
-            <li key={p.src} className={`a-identity__photo a-identity__photo--${p.shape}`}>
-              <img src={p.src} alt={p.alt} loading="lazy" />
+          {identity.map((p, i) => (
+            <li key={`${p.image ?? ''}${i}`} className={`a-identity__photo a-identity__photo--${p.shape ?? 'soft'}`}>
+              <img src={imageUrl(p.image) ?? undefined} alt={p.imageAlt ?? ''} loading="lazy" />
             </li>
           ))}
         </ul>
         <div className="a-identity__copy" data-reveal>
-          <span className="eyebrow">The Catcha Experience</span>
+          <span className="eyebrow">{identitySection.eyebrow}</span>
           <h2 id="identity-title">
-            A signature <em>pink-and-green</em> experience.
+            <Rich text={identitySection.heading} />
           </h2>
-          <p>
-            Fresh, modern, and distinctly Catcha — our signature palette, thoughtful details, and elevated styling create a
-            beverage experience that feels both inviting and memorable.
-          </p>
+          <p>{identitySection.body}</p>
         </div>
       </section>
 
       {/* 09 CTA */}
       <section className="h-cta" aria-labelledby="about-cta">
-        <img className="h-cta__bg" data-parallax="0.08" src={images.matchaTexture} alt="" aria-hidden="true" loading="lazy" />
+        {imageUrl(cta.image) && (
+          <img className="h-cta__bg" data-parallax="0.08" src={imageUrl(cta.image)!} alt="" aria-hidden="true" loading="lazy" />
+        )}
         <svg className="h-cta__edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 0 L1440 0 L1440 22 C1160 52 900 10 620 30 C380 48 180 20 0 40 Z" fill="var(--cream)" />
         </svg>
         <div className="container h-cta__inner">
           <h2 id="about-cta" data-reveal>
-            Let's Create Your Next Event
-            <br />
-            with <span className="script">Catcha.</span>
+            <Rich text={cta.heading} />
           </h2>
-          <div data-reveal>
-            <Link className="btn btn--white" to="/contact#inquiry">
-              Inquire for Your Event <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
+          {cta.ctaLabel && cta.ctaUrl && (
+            <div data-reveal>
+              <Link className="btn btn--white" to={cta.ctaUrl}>
+                {cta.ctaLabel} <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
     </div>

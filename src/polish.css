@@ -589,3 +589,52 @@ img {
 .collection-card__kicker {
   font-size: 0.7rem;
 }
+
+/* Boot screen: shown while the Wix CMS content loads */
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 24px;
+  text-align: center;
+  background: var(--pink, #f6d9e4);
+}
+.boot-screen__logo {
+  width: auto;
+  height: clamp(110px, 22vw, 200px);
+  max-width: 80vw;
+  object-fit: contain;
+  filter: drop-shadow(0 0 0.8px #b8336a) drop-shadow(0 0 0.8px #b8336a);
+  animation: boot-pulse 1.6s ease-in-out infinite;
+}
+.boot-screen--error .boot-screen__logo {
+  animation: none;
+}
+.boot-screen p {
+  max-width: 34ch;
+  font-family: var(--sans);
+  color: var(--ink, #3b2430);
+}
+@keyframes boot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-screen__logo {
+    animation: none;
+  }
+}
+
+/* CMS headings render accents as <em>; keep the closing band's italic styling */
+.h-cta__inner h2 em {
+  font-style: italic;
+}

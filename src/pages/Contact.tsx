@@ -1,96 +1,68 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  CalendarDays,
-  ClipboardList,
-  Coffee,
-  HeartHandshake,
-  Instagram,
-  Mail,
-  MapPin,
-  Megaphone,
-  MessageCircle,
-  Phone,
-  Users,
-} from 'lucide-react';
+import { ArrowRight, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import { Seo } from '../components/Seo';
+import { Icon } from '../components/Icon';
+import { Rich, lines } from '../components/Rich';
 import { InquiryForm } from '../components/InquiryForm';
 import { CtaBand, MomentsCarousel, PhotoHero } from '../components/Blocks';
 import { useSiteAnimations } from '../motion/useSiteAnimations';
-import { images } from '../data/assets';
-import { siteConfig } from '../data/siteConfig';
-
-const steps = [
-  { icon: <CalendarDays size={26} />, title: '1. Send an Inquiry', text: 'Fill out the form with your event details.' },
-  { icon: <MessageCircle size={26} />, title: "2. Let's Connect", text: 'Our team will get back to you with availability, options, and a tailored quote.' },
-  { icon: <ClipboardList size={26} />, title: '3. Confirm & Plan', text: "Finalize the details, and we'll take care of the setup and experience." },
-  { icon: <Coffee size={26} />, title: '4. Enjoy Catcha at Your Event', text: 'A premium coffee & matcha experience, crafted for your guests.' },
-];
-
-const occasions = [
-  { icon: <HeartHandshake size={18} />, title: 'Weddings', text: 'A charming coffee & matcha bar for your big day.', img: images.eventGuestsMatcha },
-  { icon: <Users size={18} />, title: 'Private Events', text: 'Birthdays, celebrations, and exclusive gatherings.', img: images.pinkCupGlove },
-  { icon: <Megaphone size={18} />, title: 'Brand Activations', text: 'Elevate your brand with a custom beverage experience.', img: images.icedMatchaTop },
-  { icon: <CalendarDays size={18} />, title: 'Gatherings', text: 'From corporate events to community meetups.', img: images.heroStaffTray },
-];
-
-const faqs = [
-  {
-    q: 'How far in advance should I book?',
-    a: 'As early as you can, so we can hold your date. Send your inquiry with the event date and we will confirm availability.',
-  },
-  {
-    q: 'What types of events do you cater?',
-    a: 'Weddings, private celebrations, gatherings, and brand activations. Tell us what you have in mind and we will let you know how we can help.',
-  },
-  {
-    q: 'Can you customize the menu for my event?',
-    a: 'Yes. Share your ideas in the event details and we will put together a drink selection that fits your theme and guests.',
-  },
-  {
-    q: 'Do you provide setup and service on-site?',
-    a: 'Our full-service option covers the bar setup and baristas at your event. Mention it in your inquiry and we will include it in your quote.',
-  },
-];
+import { useContent, useFeatures, usePageSections, useSettings } from '../wix/content';
+import { imageUrl } from '../wix/media';
 
 export function Contact() {
   const ref = useRef<HTMLDivElement>(null);
   useSiteAnimations(ref);
-  const { contact } = siteConfig;
+
+  const { section } = usePageSections('contact');
+  const { faqs, occasions } = useContent().content;
+  const steps = useFeatures('contact-steps');
+  const settings = useSettings();
+
+  const hero = section('hero');
+  const form = section('form');
+  const touch = section('touch');
+  const process = section('process');
+  const occasionsSection = section('occasions');
+  const faqSection = section('faq');
+  const moments = section('moments');
+  const cta = section('cta');
+
+  const heroLines = lines(hero.heading);
 
   return (
     <div ref={ref} className="home contact">
-      <Seo
-        title="Contact Catcha | Request a Catering Quote"
-        description="Request a coffee and matcha beverage catering quote from Catcha. Tell us about your event and our team will get back to you."
-      />
+      <Seo title={hero.seoTitle} description={hero.seoDescription} />
 
       {/* 01 Hero */}
       <PhotoHero
         titleId="contact-title"
-        image={images.icedLatteHand}
+        image={imageUrl(hero.image)}
+        ribbonImage={imageUrl(hero.image2)}
         imagePosition="50% 55%"
         labels={false}
         title={
           <>
-            <span data-intro className="h-hero__l1">
-              Contact &amp;
-            </span>
-            <span data-intro className="script h-hero__script">
-              Inquiries
-            </span>
+            {heroLines.map((line, i) => (
+              <span key={i} data-intro className={i === 0 ? 'h-hero__l1' : 'h-hero__l2'}>
+                {line}
+              </span>
+            ))}
           </>
         }
-        lead="Book Catcha for your next event — from intimate gatherings to large-scale celebrations, we bring a premium coffee & matcha experience to you."
+        lead={hero.body}
         actions={
           <>
-            <a className="btn btn--sm" href="#inquiry">
-              Request a Quote <ArrowRight size={16} aria-hidden="true" />
-            </a>
-            <Link className="btn btn--sm btn--outline" to="/menu-services#services">
-              View Our Services
-            </Link>
+            {hero.ctaLabel && hero.ctaUrl && (
+              <a className="btn btn--sm" href={hero.ctaUrl}>
+                {hero.ctaLabel} <ArrowRight size={16} aria-hidden="true" />
+              </a>
+            )}
+            {hero.ctaLabel2 && hero.ctaUrl2 && (
+              <Link className="btn btn--sm btn--outline" to={hero.ctaUrl2}>
+                {hero.ctaLabel2}
+              </Link>
+            )}
           </>
         }
       />
@@ -99,79 +71,88 @@ export function Contact() {
       <section className="c-form" id="inquiry" aria-labelledby="inquiry-title" style={{ scrollMarginTop: 40 }}>
         <div className="container c-form__grid">
           <div className="c-form__img" data-clip>
-            <img src={images.staffApronTray} alt="Catcha team member serving a tray of drinks" loading="lazy" />
+            {imageUrl(form.image) && <img src={imageUrl(form.image)!} alt={form.imageAlt ?? ''} loading="lazy" />}
           </div>
 
           <div className="c-form__card" data-reveal>
-            <span className="eyebrow">Event Inquiry Form</span>
+            <span className="eyebrow">{form.eyebrow}</span>
             <h2 id="inquiry-title">
-              Request a <span className="script">Quote</span>
+              <Rich text={form.heading} />
             </h2>
-            <p className="c-form__intro">
-              Tell us about your event, and our team will get back to you with a customized proposal, availability, and next
-              steps.
-            </p>
+            <p className="c-form__intro">{form.body}</p>
             <InquiryForm />
           </div>
 
           <aside className="c-touch" aria-labelledby="touch-title" data-reveal>
-            <span className="eyebrow">Get in Touch</span>
+            <span className="eyebrow">{touch.eyebrow}</span>
             <h2 id="touch-title">
-              <em>We'd Love to Hear From You</em>
+              <Rich text={touch.heading} />
             </h2>
             <ul className="c-touch__list">
-              {contact.email && (
+              {settings.email && (
                 <li>
                   <span className="c-touch__icon">
                     <Mail size={18} aria-hidden="true" />
                   </span>
                   <span>
                     <strong>Email Us</strong>
-                    <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                    <a href={`mailto:${settings.email}`}>{settings.email}</a>
                   </span>
                 </li>
               )}
-              {contact.phone && (
+              {settings.phone && (
                 <li>
                   <span className="c-touch__icon">
                     <Phone size={18} aria-hidden="true" />
                   </span>
                   <span>
                     <strong>Call Us</strong>
-                    <a href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a>
+                    <a href={`tel:${settings.phone.replace(/\s/g, '')}`}>{settings.phone}</a>
                   </span>
                 </li>
               )}
-              {contact.location && (
+              {settings.location && (
                 <li>
                   <span className="c-touch__icon">
                     <MapPin size={18} aria-hidden="true" />
                   </span>
                   <span>
                     <strong>Visit Us</strong>
-                    {contact.location}
+                    {settings.location}
                   </span>
                 </li>
               )}
-              <li>
-                <span className="c-touch__icon">
-                  <Instagram size={18} aria-hidden="true" />
-                </span>
-                <span>
-                  <strong>Chat on Instagram</strong>
-                  Send us a message for quick event questions.
-                </span>
-              </li>
+              {settings.instagramUrl && (
+                <li>
+                  <span className="c-touch__icon">
+                    <Instagram size={18} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <strong>Chat on Instagram</strong>
+                    {touch.body}
+                  </span>
+                </li>
+              )}
             </ul>
-            <a className="c-touch__btn" href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer">
-              <Instagram size={16} aria-hidden="true" /> Message Us on Instagram <ArrowRight size={16} aria-hidden="true" />
-            </a>
-            <div className="c-touch__follow">
-              <span>Follow Us</span>
-              <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Catcha on Instagram">
-                <Instagram size={18} aria-hidden="true" />
-              </a>
-            </div>
+            {settings.instagramUrl && (
+              <>
+                <a className="c-touch__btn" href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">
+                  <Instagram size={16} aria-hidden="true" /> {touch.ctaLabel ?? 'Message Us on Instagram'}{' '}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </a>
+                <div className="c-touch__follow">
+                  <span>Follow Us</span>
+                  <a
+                    href={settings.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${settings.brandName ?? 'Catcha'} on Instagram`}
+                  >
+                    <Instagram size={18} aria-hidden="true" />
+                  </a>
+                </div>
+              </>
+            )}
           </aside>
         </div>
       </section>
@@ -180,18 +161,18 @@ export function Contact() {
       <section className="c-process" aria-labelledby="process-title">
         <div className="container c-process__grid">
           <div data-reveal>
-            <span className="eyebrow">The Inquiry Process</span>
+            <span className="eyebrow">{process.eyebrow}</span>
             <h2 id="process-title">
-              From Inquiry
-              <br />
-              to <span className="script">Your Event</span>
+              <Rich text={process.heading} />
             </h2>
-            <p>A simple, seamless process to bring the Catcha experience to your special occasion.</p>
+            <p>{process.body}</p>
           </div>
           <ol className="c-steps" data-stagger>
             {steps.map((s) => (
               <li key={s.title}>
-                <span className="c-steps__icon">{s.icon}</span>
+                <span className="c-steps__icon">
+                  <Icon name={s.icon} size={26} />
+                </span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
               </li>
@@ -205,25 +186,29 @@ export function Contact() {
         <div className="container">
           <div className="c-occasions__head">
             <div data-reveal>
-              <span className="eyebrow">Event Types &amp; Services</span>
+              <span className="eyebrow">{occasionsSection.eyebrow}</span>
               <h2 id="occasions-title">
-                Perfect for <em>Every Occasion.</em>
+                <Rich text={occasionsSection.heading} />
               </h2>
             </div>
-            <p data-reveal>A curated beverage experience that adds a unique and memorable touch to any event.</p>
-            <div data-reveal>
-              <Link className="btn btn--sm btn--outline" to="/menu-services#services">
-                Explore Our Services <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
+            <p data-reveal>{occasionsSection.body}</p>
+            {occasionsSection.ctaLabel && occasionsSection.ctaUrl && (
+              <div data-reveal>
+                <Link className="btn btn--sm btn--outline" to={occasionsSection.ctaUrl}>
+                  {occasionsSection.ctaLabel} <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            )}
           </div>
         </div>
         <ul className="c-occasions__grid" data-stagger>
           {occasions.map((o) => (
             <li key={o.title}>
-              <Link to="/menu-services#services" className="occasion">
-                <img src={o.img} alt="" loading="lazy" />
-                <span className="occasion__icon">{o.icon}</span>
+              <Link to={o.link ?? '/menu-services#services'} className="occasion">
+                <img src={imageUrl(o.image) ?? undefined} alt="" loading="lazy" />
+                <span className="occasion__icon">
+                  <Icon name={o.icon} size={18} />
+                </span>
                 <span className="occasion__body">
                   <span className="occasion__title">{o.title}</span>
                   <span className="occasion__text">{o.text}</span>
@@ -241,20 +226,18 @@ export function Contact() {
       <section className="c-faq" aria-labelledby="faq-title">
         <div className="container c-faq__grid">
           <div data-reveal>
-            <span className="eyebrow">Quick Questions</span>
+            <span className="eyebrow">{faqSection.eyebrow}</span>
             <h2 id="faq-title">
-              Frequently
-              <br />
-              Asked <span className="script">Questions</span>
+              <Rich text={faqSection.heading} />
             </h2>
-            <p>Have a question? Here are some quick answers to help you plan your event with Catcha.</p>
+            <p>{faqSection.body}</p>
           </div>
           <span className="v-rule" aria-hidden="true" />
           <div className="c-faq__list" data-stagger>
             {faqs.map((f, i) => (
-              <details key={f.q} open={i === 0}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
+              <details key={f.question} open={i === 0}>
+                <summary>{f.question}</summary>
+                <p>{f.answer}</p>
               </details>
             ))}
           </div>
@@ -262,21 +245,16 @@ export function Contact() {
       </section>
 
       {/* 06 Carousel */}
-      <MomentsCarousel title="Catcha in Moments" showTitle={false} />
+      <MomentsCarousel title={moments.heading ?? 'Catcha in Moments'} showTitle={false} />
 
       {/* 07 CTA */}
       <CtaBand
         titleId="contact-cta"
-        title={
-          <>
-            Let's Bring <span className="script">Catcha</span>
-            <br />
-            <em className="h-cta__em">to Your Next Event.</em>
-          </>
-        }
-        aside="Get in touch today to check availability, request a quote, and start planning your custom Catcha experience."
-        to="/contact#inquiry"
-        label="Request a Quote"
+        title={<Rich text={cta.heading} />}
+        aside={cta.aside}
+        to={cta.ctaUrl ?? '/contact#inquiry'}
+        label={cta.ctaLabel ?? ''}
+        background={imageUrl(cta.image)}
       />
     </div>
   );

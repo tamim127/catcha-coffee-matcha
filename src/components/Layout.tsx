@@ -3,9 +3,13 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { siteConfig } from '../data/siteConfig';
+import { useSettings } from '../wix/content';
+import { imageUrl } from '../wix/media';
 import { getLenis, scrollToTarget } from '../motion/lenis';
 import { Interactions } from '../motion/Interactions';
+
+/** The bundled logo is the fallback while the CMS value is unavailable. */
+const FALLBACK_LOGO = '/images/catcha-logo.png';
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -18,9 +22,17 @@ const links = [
 const overlayPages = ['/', '/about', '/menu-services', '/contact'];
 
 function Wordmark({ onClick }: { onClick?: () => void }) {
+  const { brandName = 'Catcha', descriptor = 'Coffee & Matcha', logo } = useSettings();
   return (
-    <Link to="/" className="wordmark" aria-label="Catcha Coffee & Matcha, home" onClick={onClick}>
-      <img className="wordmark__logo" src="/images/catcha-logo.png" alt="Catcha" width={608} height={376} decoding="async" />
+    <Link to="/" className="wordmark" aria-label={`${brandName} ${descriptor}, home`} onClick={onClick}>
+      <img
+        className="wordmark__logo"
+        src={imageUrl(logo) ?? FALLBACK_LOGO}
+        alt={brandName}
+        width={608}
+        height={376}
+        decoding="async"
+      />
     </Link>
   );
 }
@@ -35,6 +47,7 @@ export function Layout() {
   const curtain = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLDivElement>(null);
   const overlay = overlayPages.includes(pathname);
+  const settings = useSettings();
 
   const prevPath = useRef<string | null>(null);
 
@@ -138,7 +151,14 @@ export function Layout() {
       </a>
 
       <div className="route-curtain" ref={curtain} aria-hidden="true">
-        <img className="route-curtain__logo" src="/images/catcha-logo.png" alt="" width={608} height={376} decoding="async" />
+        <img
+          className="route-curtain__logo"
+          src={imageUrl(settings.logo) ?? FALLBACK_LOGO}
+          alt=""
+          width={608}
+          height={376}
+          decoding="async"
+        />
       </div>
 
       <header className={headerClass}>
@@ -204,9 +224,17 @@ export function Layout() {
           <Link className="btn" to="/contact#inquiry" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
             Request a Quote <ArrowRight size={16} aria-hidden="true" />
           </Link>
-          <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} className="mobile-nav__ig">
-            <Instagram size={18} aria-hidden="true" /> @catcha.sa
-          </a>
+          {settings.instagramUrl && (
+            <a
+              href={settings.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={open ? 0 : -1}
+              className="mobile-nav__ig"
+            >
+              <Instagram size={18} aria-hidden="true" /> {settings.instagramHandle}
+            </a>
+          )}
         </div>
       </div>
 
@@ -221,7 +249,7 @@ export function Layout() {
 }
 
 function Footer() {
-  const { contact } = siteConfig;
+  const settings = useSettings();
   return (
     <footer className="site-footer">
       <div className="container">
@@ -262,40 +290,51 @@ function Footer() {
           <div>
             <h4>Let's Connect</h4>
             <ul className="site-footer__contact">
-              {contact.email && (
+              {settings.email && (
                 <li>
                   <Mail size={15} aria-hidden="true" />
-                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                  <a href={`mailto:${settings.email}`}>{settings.email}</a>
                 </li>
               )}
-              {contact.phone && (
+              {settings.phone && (
                 <li>
                   <Phone size={15} aria-hidden="true" />
-                  <a href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a>
+                  <a href={`tel:${settings.phone.replace(/\s/g, '')}`}>{settings.phone}</a>
                 </li>
               )}
-              {contact.location && (
+              {settings.location && (
                 <li>
                   <MapPin size={15} aria-hidden="true" />
-                  {contact.location}
+                  {settings.location}
                 </li>
               )}
-              <li>
-                <Instagram size={15} aria-hidden="true" />
-                <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer">
-                  @catcha.sa
-                </a>
-              </li>
+              {settings.instagramUrl && (
+                <li>
+                  <Instagram size={15} aria-hidden="true" />
+                  <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">
+                    {settings.instagramHandle}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
           <div className="socials">
-            <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Catcha on Instagram">
-              <Instagram size={18} aria-hidden="true" />
-            </a>
+            {settings.instagramUrl && (
+              <a
+                href={settings.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${settings.brandName ?? 'Catcha'} on Instagram`}
+              >
+                <Instagram size={18} aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
         <div className="site-footer__bottom">
-          <span>© {new Date().getFullYear()} Catcha Coffee &amp; Matcha. All rights reserved.</span>
+          <span>
+            © {new Date().getFullYear()} {settings.footerNote}
+          </span>
           <button type="button" className="to-top" onClick={() => scrollToTarget(0)}>
             Back to top <span aria-hidden="true">↑</span>
           </button>

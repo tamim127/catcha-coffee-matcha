@@ -2,7 +2,9 @@
    MENU & SERVICES and CONTACT — match their UI references
    (reuse .h-hero, .h-drinks, .h-events, .h-moments, .h-cta from home.css)
    ========================================================================== */
-.h-hero__script {
+.h-hero__script,
+.menu .h-hero__title .script,
+.contact .h-hero__title .script {
   display: block;
   color: var(--olive);
   font-size: 1.3em;

@@ -1,17 +1,45 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight } from 'lucide-react';
-import { eventTypes, inquirySchema, type InquiryData, type InquiryInput } from '../schemas/inquiry';
-import { InquiryNotConfiguredError, submitInquiry } from '../services/inquiryService';
+import { makeInquirySchema, type InquiryData, type InquiryInput } from '../schemas/inquiry';
+import { WIX_FORM_FIELDS } from '../wix/config';
+import { loadFormSchema, submitInquiry, type WixFormSchema } from '../wix/forms';
 
-type Status = 'idle' | 'submitting' | 'success' | 'error' | 'not-configured';
+type Status = 'idle' | 'submitting' | 'success' | 'error';
 
-const MAX_DETAILS = 500;
+const F = WIX_FORM_FIELDS;
 
+/** Everything here — labels, placeholders, choices, limits — comes from the Wix form. */
 export function InquiryForm() {
   const [status, setStatus] = useState<Status>('idle');
   const [errorText, setErrorText] = useState('');
+  const [schema, setSchema] = useState<WixFormSchema | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadFormSchema()
+      .then((s) => !cancelled && setSchema(s))
+      .catch(() => {
+        /* the form still renders with its built-in labels */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const field = (target: string) => schema?.fields[target];
+  const eventTypeOptions = useMemo(
+    () => field(F.eventType)?.options?.map((o) => o.value) ?? [],
+    [schema],
+  );
+  const detailsMax = field(F.details)?.maxLength ?? 500;
+  const detailsMin = field(F.details)?.minLength ?? 10;
+
+  const resolverSchema = useMemo(
+    () => makeInquirySchema({ eventTypes: eventTypeOptions, detailsMax, detailsMin }),
+    [eventTypeOptions, detailsMax, detailsMin],
+  );
 
   const {
     register,
@@ -20,7 +48,7 @@ export function InquiryForm() {
     watch,
     formState: { errors, isSubmitting },
   } = useForm<InquiryInput, unknown, InquiryData>({
-    resolver: zodResolver(inquirySchema),
+    resolver: zodResolver(resolverSchema),
     mode: 'onTouched',
     defaultValues: { website: '' },
   });
@@ -31,20 +59,28 @@ export function InquiryForm() {
     setStatus('submitting');
     setErrorText('');
     try {
-      await submitInquiry(data);
+      await submitInquiry({
+        fullName: data.fullName,
+        email: data.email,
+        phone: data.phone,
+        eventDate: data.eventDate,
+        guestCount: data.guestCount,
+        eventType: data.eventType,
+        eventLocation: data.eventLocation,
+        details: data.details,
+      });
       setStatus('success');
       reset();
-    } catch (err) {
-      if (err instanceof InquiryNotConfiguredError) {
-        setStatus('not-configured');
-      } else {
-        setStatus('error');
-        setErrorText('Something went wrong sending your request. Please try again.');
-      }
+    } catch {
+      setStatus('error');
+      setErrorText('Something went wrong sending your request. Please try again.');
     }
   };
 
   const busy = isSubmitting || status === 'submitting';
+  const label = (target: string, fallback: string) => field(target)?.label ?? fallback;
+  const required = (target: string, fallback: boolean) => field(target)?.required ?? fallback;
+  const placeholder = (target: string, fallback?: string) => field(target)?.placeholder ?? fallback;
 
   return (
     <form className="form" noValidate onSubmit={handleSubmit(onSubmit)} aria-describedby="form-status">
@@ -56,41 +92,61 @@ export function InquiryForm() {
       </div>
 
       <div className="form__row">
-        <Field id="fullName" label="Full Name" required error={errors.fullName?.message}>
-          <input id="fullName" autoComplete="name" aria-invalid={!!errors.fullName} {...register('fullName')} />
+        <Field id="fullName" label={label(F.fullName, 'Full Name')} required={required(F.fullName, true)} error={errors.fullName?.message}>
+          <input
+            id="fullName"
+            autoComplete="name"
+            placeholder={placeholder(F.fullName)}
+            aria-invalid={!!errors.fullName}
+            {...register('fullName')}
+          />
         </Field>
-        <Field id="email" label="Email Address" required error={errors.email?.message}>
-          <input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...register('email')} />
+        <Field id="email" label={label(F.email, 'Email Address')} required={required(F.email, true)} error={errors.email?.message}>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder={placeholder(F.email)}
+            aria-invalid={!!errors.email}
+            {...register('email')}
+          />
         </Field>
       </div>
 
       <div className="form__row">
-        <Field id="phone" label="Phone Number" error={errors.phone?.message}>
-          <input id="phone" type="tel" autoComplete="tel" placeholder="Your phone number" aria-invalid={!!errors.phone} {...register('phone')} />
+        <Field id="phone" label={label(F.phone, 'Phone Number')} required={required(F.phone, false)} error={errors.phone?.message}>
+          <input
+            id="phone"
+            type="tel"
+            autoComplete="tel"
+            placeholder={placeholder(F.phone, 'Your phone number')}
+            aria-invalid={!!errors.phone}
+            {...register('phone')}
+          />
         </Field>
-        <Field id="eventDate" label="Event Date" required error={errors.eventDate?.message}>
+        <Field id="eventDate" label={label(F.eventDate, 'Event Date')} required={required(F.eventDate, true)} error={errors.eventDate?.message}>
           <input id="eventDate" type="date" aria-invalid={!!errors.eventDate} {...register('eventDate')} />
         </Field>
       </div>
 
       <div className="form__row">
-        <Field id="guestCount" label="Guest Count" required error={errors.guestCount?.message}>
+        <Field id="guestCount" label={label(F.guestCount, 'Guest Count')} required={required(F.guestCount, true)} error={errors.guestCount?.message}>
           <input
             id="guestCount"
             type="number"
             inputMode="numeric"
             min={1}
-            placeholder="e.g., 50"
+            placeholder={placeholder(F.guestCount, 'e.g., 50')}
             aria-invalid={!!errors.guestCount}
             {...register('guestCount')}
           />
         </Field>
-        <Field id="eventType" label="Event Type" required error={errors.eventType?.message}>
+        <Field id="eventType" label={label(F.eventType, 'Event Type')} required={required(F.eventType, true)} error={errors.eventType?.message}>
           <select id="eventType" aria-invalid={!!errors.eventType} defaultValue="" {...register('eventType')}>
             <option value="" disabled>
               Select event type
             </option>
-            {eventTypes.map((t) => (
+            {eventTypeOptions.map((t) => (
               <option key={t} value={t}>
                 {t}
               </option>
@@ -99,28 +155,36 @@ export function InquiryForm() {
         </Field>
       </div>
 
-      <Field id="details" label="Event Details" required error={errors.details?.message}>
+      <Field
+        id="eventLocation"
+        label={label(F.eventLocation, 'Event Location')}
+        required={required(F.eventLocation, false)}
+        error={errors.eventLocation?.message}
+      >
+        <input
+          id="eventLocation"
+          placeholder={placeholder(F.eventLocation, 'City or venue')}
+          aria-invalid={!!errors.eventLocation}
+          {...register('eventLocation')}
+        />
+      </Field>
+
+      <Field id="details" label={label(F.details, 'Event Details')} required={required(F.details, true)} error={errors.details?.message}>
         <textarea
           id="details"
           rows={4}
-          maxLength={MAX_DETAILS}
-          placeholder="Tell us more about your event (location, setup, service needs, special requests, etc.)"
+          maxLength={detailsMax}
+          placeholder={placeholder(F.details, 'Tell us more about your event (location, setup, service needs, special requests, etc.)')}
           aria-invalid={!!errors.details}
           aria-describedby="details-count"
           {...register('details')}
         />
         <span className="field__count" id="details-count">
-          {detailsLength} / {MAX_DETAILS}
+          {detailsLength} / {detailsMax}
         </span>
       </Field>
 
       <div id="form-status" aria-live="polite">
-        {status === 'not-configured' && (
-          <p className="form-status form-status--error" role="status">
-            Online inquiries aren't connected yet, so your request was not sent. Backend integration is pending. Please
-            reach out to us on Instagram in the meantime.
-          </p>
-        )}
         {status === 'error' && (
           <p className="form-status form-status--error" role="alert">
             {errorText}
@@ -134,7 +198,7 @@ export function InquiryForm() {
       </div>
 
       <button className="btn form__submit" type="submit" disabled={busy}>
-        {busy ? 'Sending…' : 'Request a Quote'} {!busy && <ArrowRight size={16} aria-hidden="true" />}
+        {busy ? 'Sending…' : (schema?.submitText ?? 'Request a Quote')} {!busy && <ArrowRight size={16} aria-hidden="true" />}
       </button>
     </form>
   );
