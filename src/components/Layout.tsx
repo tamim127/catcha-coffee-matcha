@@ -7,6 +7,7 @@ import { useSettings } from '../wix/content';
 import { imageUrl } from '../wix/media';
 import { getLenis, scrollToTarget } from '../motion/lenis';
 import { Interactions } from '../motion/Interactions';
+import { Lightbox } from './Lightbox';
 
 /** The bundled logo is the fallback while the CMS value is unavailable. */
 const FALLBACK_LOGO = '/images/catcha-logo.png';
@@ -244,6 +245,7 @@ export function Layout() {
 
       <Footer />
       <Interactions />
+      <Lightbox />
     </>
   );
 }
