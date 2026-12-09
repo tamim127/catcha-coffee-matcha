@@ -11,16 +11,28 @@ export function Lightbox() {
   const opener = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      const img = (e.target as HTMLElement).closest<HTMLImageElement>('main img');
-      if (!img || img.closest(SKIP)) return;
-      const src = img.currentSrc || img.src;
-      if (!src) return;
-      opener.current = img;
-      setPhoto({ src, alt: img.alt });
+    let down = { x: 0, y: 0 };
+    const onDown = (e: PointerEvent) => {
+      down = { x: e.clientX, y: e.clientY };
     };
+    const onClick = (e: MouseEvent) => {
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+      // Tilting cards move the photo under the pointer, so the click can land on its parent.
+      const hit =
+        (e.target as HTMLElement).closest<HTMLImageElement>('main img') ??
+        document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLImageElement>('main img');
+      if (!hit || hit.closest(SKIP)) return;
+      const src = hit.currentSrc || hit.src;
+      if (!src) return;
+      opener.current = hit;
+      setPhoto({ src, alt: hit.alt });
+    };
+    document.addEventListener('pointerdown', onDown);
     document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('click', onClick);
+    };
   }, []);
 
   useEffect(() => {
