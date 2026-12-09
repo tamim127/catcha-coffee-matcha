@@ -20,8 +20,7 @@ const overlayPages = ['/', '/about', '/menu-services', '/contact'];
 function Wordmark({ onClick }: { onClick?: () => void }) {
   return (
     <Link to="/" className="wordmark" aria-label="Catcha Coffee & Matcha, home" onClick={onClick}>
-      <span className="wordmark__name">Catcha</span>
-      <span className="wordmark__sub">Coffee &amp; Matcha</span>
+      <img className="wordmark__logo" src="/images/catcha-logo.png" alt="Catcha" width={608} height={376} decoding="async" />
     </Link>
   );
 }
@@ -139,7 +138,7 @@ export function Layout() {
       </a>
 
       <div className="route-curtain" ref={curtain} aria-hidden="true">
-        <span className="route-curtain__mark">Catcha</span>
+        <img className="route-curtain__logo" src="/images/catcha-logo.png" alt="" width={608} height={376} decoding="async" />
       </div>
 
       <header className={headerClass}>

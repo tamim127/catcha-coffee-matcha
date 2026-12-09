@@ -7,7 +7,7 @@ export const siteConfig = {
   // Verified business contact details — NOT yet confirmed by the client.
   contact: {
     email: null as string | null,
-    phone: null as string | null,
+    phone: '+966 55 135 2203' as string | null, // confirmed by the client
     whatsappNumber: null as string | null, // digits only, e.g. "966..." — only when verified
     location: null as string | null,
   },

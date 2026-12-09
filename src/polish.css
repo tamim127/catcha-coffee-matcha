@@ -278,10 +278,10 @@ img {
   pointer-events: none;
   clip-path: inset(0% 0% 100% 0%);
 }
-.route-curtain__mark {
-  font-family: var(--script);
-  font-size: clamp(4rem, 12vw, 8rem);
-  color: #d0457c;
+.route-curtain__logo {
+  height: clamp(110px, 22vw, 200px);
+  max-width: 80vw;
+  object-fit: contain;
 }
 
 /* ---------- Cursor ring (desktop only) ---------- */

@@ -205,20 +205,34 @@ em {
   line-height: 1;
   justify-self: start;
 }
-.wordmark__name {
-  font-family: var(--script);
-  font-size: 3.1rem;
-  color: #d0457c;
-  font-weight: 400;
-  line-height: 0.9;
+/* Brand logo image (public/images/catcha-logo.png, transparent PNG) */
+.wordmark__logo,
+.route-curtain__logo {
+  display: block;
+  width: auto;
+  /* thin deep-pink outline so the light-pink logo stands out on the pink backgrounds */
+  filter: drop-shadow(0 0 0.8px #b8336a) drop-shadow(0 0 0.8px #b8336a);
 }
-.wordmark__sub {
-  font-size: 0.6rem;
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: #d0457c;
-  margin: 2px 0 0 26px;
+.wordmark__logo {
+  height: 92px;
+  transition: height 0.5s var(--ease);
+}
+.site-header.is-scrolled .wordmark__logo {
+  height: 70px;
+}
+.site-footer__brand .wordmark__logo {
+  height: 130px;
+}
+@media (max-width: 720px) {
+  .wordmark__logo {
+    height: 64px;
+  }
+  .site-header.is-scrolled .wordmark__logo {
+    height: 54px;
+  }
+  .site-footer__brand .wordmark__logo {
+    height: 104px;
+  }
 }
 .script {
   font-family: var(--script);
