@@ -609,29 +609,68 @@ img {
   height: clamp(110px, 22vw, 200px);
   max-width: 80vw;
   object-fit: contain;
-  filter: drop-shadow(0 0 0.8px #b8336a) drop-shadow(0 0 0.8px #b8336a);
-  animation: boot-pulse 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 6px 18px rgba(184, 51, 106, 0.28));
+  animation: boot-float 2.4s ease-in-out infinite;
 }
 .boot-screen--error .boot-screen__logo {
   animation: none;
+}
+.boot-screen__bar {
+  position: relative;
+  width: clamp(120px, 18vw, 200px);
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(58, 35, 25, 0.14);
+}
+.boot-screen__bar span {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--matcha, #789b43);
+  animation: boot-sweep 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 .boot-screen p {
   max-width: 34ch;
   font-family: var(--sans);
   color: var(--ink, #3b2430);
 }
-@keyframes boot-pulse {
+@keyframes boot-float {
   0%,
   100% {
-    opacity: 1;
+    transform: translateY(0);
   }
   50% {
-    opacity: 0.45;
+    transform: translateY(-6px);
+  }
+}
+@keyframes boot-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .boot-screen__logo {
+  .boot-screen__logo,
+  .boot-screen__bar span {
     animation: none;
+  }
+  .boot-screen__bar span {
+    transform: translateX(60%);
   }
 }
 

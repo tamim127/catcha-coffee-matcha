@@ -20,6 +20,9 @@ function ContentGate() {
     return (
       <div className="boot-screen" role="status" aria-live="polite">
         <img className="boot-screen__logo" src="/images/catcha-logo.png" alt="Catcha" width={608} height={376} />
+        <div className="boot-screen__bar" aria-hidden="true">
+          <span />
+        </div>
         <span className="sr-only">Loading</span>
       </div>
     );
