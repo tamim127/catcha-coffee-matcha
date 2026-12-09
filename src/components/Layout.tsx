@@ -122,9 +122,9 @@ export function Layout() {
       if (url.pathname !== window.location.pathname || url.hash.length < 2) return;
       const el = document.getElementById(url.hash.slice(1));
       if (!el) return;
+      // Under HashRouter the URL hash holds the route, so an in-page anchor must not touch it.
       if (a.getAttribute('href')!.startsWith('#')) {
         e.preventDefault();
-        history.replaceState(history.state, '', url.hash);
       } else if (url.hash !== window.location.hash) {
         return; // the router will change the hash and the effect above scrolls
       }
