@@ -142,7 +142,7 @@ export function DrinkCards({ drinks }: { drinks: Drink[] }) {
               <span className="drink__label">{d.label}</span>
               <h3>{d.name}</h3>
             </div>
-            <Link to="/contact.html#inquiry" className="drink__add" aria-label={`Ask about ${d.label ?? ''} ${d.name ?? ''}`.trim()}>
+            <Link to="/contact" className="drink__add" aria-label={`Ask about ${d.label ?? ''} ${d.name ?? ''}`.trim()}>
               <Plus size={16} aria-hidden="true" />
             </Link>
           </article>

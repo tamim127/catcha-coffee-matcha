@@ -1,9 +1,8 @@
 /**
  * Post-build step.
  *
- * Wix serves uploaded files unchanged and does not rewrite unknown paths, so a single-page app
- * 404s on a direct hit to /about. This writes a real HTML file for every route, each carrying that
- * page's own SEO tags read from the Wix CMS, plus 404.html, sitemap.xml and robots.txt.
+ * Hash routing (/#/about) means all routes load index.html. This updates index.html with
+ * SEO tags from the Wix CMS for the home page, plus creates 404.html, sitemap.xml and robots.txt.
  *
  * Run it after `vite build`; `npm run build` already does.
  */
@@ -17,18 +16,11 @@ const dist = join(root, 'dist');
 const CLIENT_ID = '5ecb21be-4cfb-4216-98eb-cde6b485fadf';
 const SITE_URL = (process.env.SITE_URL ?? 'https://headless-xrfhfwengtd-linabdulkarimm-140e.wix-site-host.com').replace(/\/$/, '');
 
-/**
- * Route file → the collection whose `hero` row holds its SEO tags.
- *
- * The files are `about.html`, not `about/index.html`: Wix redirects `/about/` to `/about` and
- * then 404s, so a folder index never resolves. A real `.html` file at the path the links use is
- * the only shape it serves.
- */
 const ROUTES = [
-  { file: 'index.html', path: '', collection: 'HomePage', priority: '1.0' },
-  { file: 'menu-services.html', path: 'menu-services.html', collection: 'MenuPage', priority: '0.9' },
-  { file: 'about.html', path: 'about.html', collection: 'AboutPage', priority: '0.8' },
-  { file: 'contact.html', path: 'contact.html', collection: 'ContactPage', priority: '0.9' },
+  { hash: '', collection: 'HomePage', priority: '1.0' },
+  { hash: '#/menu-services', collection: 'MenuPage', priority: '0.9' },
+  { hash: '#/about', collection: 'AboutPage', priority: '0.8' },
+  { hash: '#/contact', collection: 'ContactPage', priority: '0.9' },
 ];
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -108,41 +100,34 @@ async function main() {
   const fallbackTitle = shell.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? siteName;
   const fallbackDesc = shell.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
 
-  for (const route of ROUTES) {
-    const hero = seo.get(route.path) ?? {};
-    const url = route.path ? `${SITE_URL}/${route.path}` : `${SITE_URL}/`;
-    const head = headFor({
-      url,
-      title: hero.seoTitle || fallbackTitle,
-      description: hero.seoDescription || fallbackDesc,
-      image: hero.image || settings.logo,
-      siteName,
-    });
-    // Search engines read the business once, from the home page.
-    const jsonLd =
-      route.path === ''
-        ? `\n    <script type="application/ld+json">${JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'FoodEstablishment',
-            name: siteName,
-            description: hero.seoDescription || fallbackDesc,
-            url: `${SITE_URL}/`,
-            ...(settings.logo ? { logo: settings.logo, image: settings.logo } : {}),
-            ...(settings.phone ? { telephone: settings.phone } : {}),
-            ...(settings.email ? { email: settings.email } : {}),
-            ...(settings.location ? { address: settings.location } : {}),
-            ...(settings.instagramUrl ? { sameAs: [settings.instagramUrl] } : {}),
-            servesCuisine: ['Coffee', 'Matcha'],
-            areaServed: 'SA',
-          }).replace(/</g, '\\u003c')}</script>`
-        : '';
+  // Hash routing means all paths load index.html; just inject SEO tags for the home page
+  const homeRoute = ROUTES[0];
+  const hero = seo.get(homeRoute.hash) ?? {};
+  const head = headFor({
+    url: `${SITE_URL}/`,
+    title: hero.seoTitle || fallbackTitle,
+    description: hero.seoDescription || fallbackDesc,
+    image: hero.image || settings.logo,
+    siteName,
+  });
+  const jsonLd = `\n    <script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FoodEstablishment',
+    name: siteName,
+    description: hero.seoDescription || fallbackDesc,
+    url: `${SITE_URL}/`,
+    ...(settings.logo ? { logo: settings.logo, image: settings.logo } : {}),
+    ...(settings.phone ? { telephone: settings.phone } : {}),
+    ...(settings.email ? { email: settings.email } : {}),
+    ...(settings.location ? { address: settings.location } : {}),
+    ...(settings.instagramUrl ? { sameAs: [settings.instagramUrl] } : {}),
+    servesCuisine: ['Coffee', 'Matcha'],
+    areaServed: 'SA',
+  }).replace(/</g, '\\u003c')}</script>`;
 
-    const html = applyHead(shell, head + jsonLd);
-    const out = join(dist, route.file);
-    await mkdir(dirname(out), { recursive: true });
-    await writeFile(out, html, 'utf8');
-    console.log(`prerender: /${route.file}`);
-  }
+  const html = applyHead(shell, head + jsonLd);
+  await writeFile(join(dist, 'index.html'), html, 'utf8');
+  console.log('prerender: index.html with SEO tags');
 
   // Served by the host for unknown paths where it supports it; the app's own 404 page renders.
   await writeFile(
@@ -157,7 +142,7 @@ async function main() {
     ...ROUTES.map((r) =>
       [
         '  <url>',
-        `    <loc>${esc(r.path ? `${SITE_URL}/${r.path}` : `${SITE_URL}/`)}</loc>`,
+        `    <loc>${esc(`${SITE_URL}/${r.hash}`)}</loc>`,
         `    <lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>`,
         `    <priority>${r.priority}</priority>`,
         '  </url>',

@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { SmoothScroll } from './motion/SmoothScroll';
 import { Home } from './pages/Home';
@@ -43,16 +43,10 @@ function ContentGate() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        {/*
-          Wix static hosting serves uploaded files literally — it has no single-page-app
-          fallback, so /about would 404 on a direct hit. Each route is a real file
-          (dist/about.html, written by scripts/prerender.mjs), and the paths match.
-        */}
         <Route index element={<Home />} />
-        <Route path="index.html" element={<Home />} />
-        <Route path="menu-services.html" element={<MenuServices />} />
-        <Route path="about.html" element={<About />} />
-        <Route path="contact.html" element={<Contact />} />
+        <Route path="menu-services" element={<MenuServices />} />
+        <Route path="about" element={<About />} />
+        <Route path="contact" element={<Contact />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
@@ -62,10 +56,10 @@ function ContentGate() {
 export default function App() {
   return (
     <WixContentProvider>
-      <BrowserRouter>
+      <HashRouter>
         <SmoothScroll />
         <ContentGate />
-      </BrowserRouter>
+      </HashRouter>
     </WixContentProvider>
   );
 }

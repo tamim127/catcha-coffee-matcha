@@ -263,7 +263,7 @@ export function MenuServices() {
       <CtaBand
         titleId="menu-cta"
         title={<Rich text={cta.heading} />}
-        to={cta.ctaUrl ?? '/contact.html#inquiry'}
+        to={cta.ctaUrl ?? '/contact'}
         label={cta.ctaLabel ?? ''}
         background={imageUrl(cta.image)}
       />

@@ -13,13 +13,13 @@ const FALLBACK_LOGO = '/images/catcha-logo.png';
 
 const links = [
   { to: '/', label: 'Home', end: true },
-  { to: '/menu-services.html', label: 'Menu & Services' },
-  { to: '/about.html', label: 'About' },
-  { to: '/contact.html', label: 'Contact' },
+  { to: '/menu-services', label: 'Menu & Services' },
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
 ];
 
 /* Pages whose hero is a full-bleed photo: the header sits over it. */
-const overlayPages = ['/', '/about.html', '/menu-services.html', '/contact.html'];
+const overlayPages = ['/', '/menu-services', '/about', '/contact'];
 
 function Wordmark({ onClick }: { onClick?: () => void }) {
   const { brandName = 'Catcha', descriptor = 'Coffee & Matcha', logo } = useSettings();
@@ -167,14 +167,14 @@ export function Layout() {
           <Wordmark />
           <nav className="nav" aria-label="Primary">
             {links.map((l) =>
-              l.to === '/menu-services.html' ? (
+              l.to === '/menu-services' ? (
                 <div key={l.to} className="nav__drop">
                   <NavLink to={l.to}>
                     {l.label} <ChevronDown size={14} aria-hidden="true" />
                   </NavLink>
                   <div className="nav__menu">
-                    <Link to="/menu-services.html#menu">Our menu</Link>
-                    <Link to="/menu-services.html#services">Catering services</Link>
+                    <Link to="/menu-services">Our menu</Link>
+                    <Link to="/menu-services">Catering services</Link>
                   </div>
                 </div>
               ) : (
@@ -185,7 +185,7 @@ export function Layout() {
             )}
           </nav>
           <div className="site-header__right">
-            <Link className="btn btn--sm" to="/contact.html#inquiry">
+            <Link className="btn btn--sm" to="/contact">
               Request a Quote <span className="arrow" aria-hidden="true">→</span>
             </Link>
           </div>
@@ -221,7 +221,7 @@ export function Layout() {
           ))}
         </nav>
         <div className="mobile-nav__foot" style={{ ['--i' as string]: links.length }}>
-          <Link className="btn" to="/contact.html#inquiry" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
+          <Link className="btn" to="/contact" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
             Request a Quote <ArrowRight size={16} aria-hidden="true" />
           </Link>
           {settings.instagramUrl && (
@@ -271,19 +271,19 @@ function Footer() {
             <h2 className="site-footer__h">Services</h2>
             <ul>
               <li>
-                <Link to="/menu-services.html#services">Event Catering</Link>
+                <Link to="/menu-services">Event Catering</Link>
               </li>
               <li>
-                <Link to="/menu-services.html#services">Beverage Bar Setup</Link>
+                <Link to="/menu-services">Beverage Bar Setup</Link>
               </li>
               <li>
-                <Link to="/menu-services.html#services">Weddings</Link>
+                <Link to="/menu-services">Weddings</Link>
               </li>
               <li>
-                <Link to="/menu-services.html#services">Private Events</Link>
+                <Link to="/menu-services">Private Events</Link>
               </li>
               <li>
-                <Link to="/menu-services.html#services">Brand Activations</Link>
+                <Link to="/menu-services">Brand Activations</Link>
               </li>
             </ul>
           </div>
