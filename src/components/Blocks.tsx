@@ -1,13 +1,15 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { images } from '../data/assets';
-import { momentPhotos, type FeaturedDrink } from '../data/featured';
+import { useContent } from '../wix/content';
+import { imageUrl } from '../wix/media';
+import type { Drink, Moment } from '../wix/types';
 
 /* Full-bleed photo hero with pink fade, side labels and a wavy cream edge with a matcha ribbon. */
 export function PhotoHero({
   titleId,
   image,
+  ribbonImage,
   imagePosition = '50% 40%',
   eyebrow,
   title,
@@ -16,7 +18,8 @@ export function PhotoHero({
   labels = true,
 }: {
   titleId: string;
-  image: string;
+  image?: string | null;
+  ribbonImage?: string | null;
   imagePosition?: string;
   eyebrow?: string;
   title: ReactNode;
@@ -28,7 +31,7 @@ export function PhotoHero({
   return (
     <section className="h-hero" aria-labelledby={titleId}>
       <div className="h-hero__media" aria-hidden="true">
-        <img data-zoom src={image} alt="" style={{ objectPosition: imagePosition }} />
+        {image && <img data-zoom src={image} alt="" style={{ objectPosition: imagePosition }} />}
       </div>
       <div className="h-hero__fade" aria-hidden="true" />
 
@@ -69,9 +72,11 @@ export function PhotoHero({
           </clipPath>
         </defs>
         <path d="M0 96 C220 70 420 132 700 122 C960 112 1180 70 1440 80 L1440 170 L0 170 Z" fill="var(--cream)" />
-        <g clipPath={`url(#${clipId})`}>
-          <image href={images.matchaTexture} x="900" y="-120" width="560" height="420" preserveAspectRatio="xMidYMid slice" />
-        </g>
+        {ribbonImage && (
+          <g clipPath={`url(#${clipId})`}>
+            <image href={ribbonImage} x="900" y="-120" width="560" height="420" preserveAspectRatio="xMidYMid slice" />
+          </g>
+        )}
       </svg>
     </section>
   );
@@ -84,16 +89,20 @@ export function CtaBand({
   aside,
   to,
   label,
+  background,
 }: {
   titleId: string;
   title: ReactNode;
   aside?: ReactNode;
   to: string;
   label: string;
+  background?: string | null;
 }) {
   return (
     <section className="h-cta" aria-labelledby={titleId}>
-      <img className="h-cta__bg" data-parallax="0.08" src={images.matchaTexture} alt="" aria-hidden="true" loading="lazy" />
+      {background && (
+        <img className="h-cta__bg" data-parallax="0.08" src={background} alt="" aria-hidden="true" loading="lazy" />
+      )}
       <svg className="h-cta__edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 0 L1440 0 L1440 22 C1160 52 900 10 620 30 C380 48 180 20 0 40 Z" fill="var(--cream)" />
       </svg>
@@ -109,29 +118,31 @@ export function CtaBand({
             </p>
           </>
         )}
-        <div data-reveal>
-          <Link className="btn btn--white" to={to}>
-            {label} <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
+        {label && (
+          <div data-reveal>
+            <Link className="btn btn--white" to={to}>
+              {label} <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-/* Six tall drink cards. */
-export function DrinkCards({ drinks }: { drinks: FeaturedDrink[] }) {
+/* Tall drink cards, straight from the Drinks collection. */
+export function DrinkCards({ drinks }: { drinks: Drink[] }) {
   return (
     <ul className="h-drinks__grid" data-stagger aria-live="polite">
-      {drinks.map((d) => (
-        <li key={d.label + d.name}>
-          <article className={`drink drink--${d.tone}`}>
-            <img src={d.img} alt={d.alt} loading="lazy" />
+      {drinks.map((d, i) => (
+        <li key={`${d.label ?? ''}${d.name ?? ''}${i}`}>
+          <article className={`drink drink--${d.tone ?? 'cream'}`}>
+            <img src={imageUrl(d.image) ?? undefined} alt={d.imageAlt ?? ''} loading="lazy" />
             <div className="drink__title">
               <span className="drink__label">{d.label}</span>
               <h3>{d.name}</h3>
             </div>
-            <Link to="/contact#inquiry" className="drink__add" aria-label={`Ask about ${d.label} ${d.name}`}>
+            <Link to="/contact" className="drink__add" aria-label={`Ask about ${d.label ?? ''} ${d.name ?? ''}`.trim()}>
               <Plus size={16} aria-hidden="true" />
             </Link>
           </article>
@@ -142,10 +153,20 @@ export function DrinkCards({ drinks }: { drinks: FeaturedDrink[] }) {
 }
 
 /* Tilted photo carousel with arrows and a progress bar. */
-export function MomentsCarousel({ title = 'Catcha in Moments', showTitle = true }: { title?: string; showTitle?: boolean }) {
+export function MomentsCarousel({
+  title = 'Catcha in Moments',
+  showTitle = true,
+  photos,
+}: {
+  title?: string;
+  showTitle?: boolean;
+  photos?: Moment[];
+}) {
   const track = useRef<HTMLUListElement>(null);
   const [progress, setProgress] = useState(0);
   const titleId = `moments-${useId().replace(/:/g, '')}`;
+  const fromCms = useContent().content.moments;
+  const items = photos ?? fromCms;
 
   useEffect(() => {
     const el = track.current;
@@ -157,7 +178,7 @@ export function MomentsCarousel({ title = 'Catcha in Moments', showTitle = true 
     onScroll();
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => el.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [items.length]);
 
   const step = (dir: 1 | -1) => {
     const el = track.current;
@@ -181,9 +202,9 @@ export function MomentsCarousel({ title = 'Catcha in Moments', showTitle = true 
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
         <ul className="h-moments__track" ref={track}>
-          {momentPhotos.map((m, i) => (
-            <li key={m.src + i} className="polaroid" style={{ ['--tilt' as string]: `${tilts[i % tilts.length]}deg` }}>
-              <img src={m.src} alt={m.alt} loading="lazy" />
+          {items.map((m, i) => (
+            <li key={`${m.image ?? ''}${i}`} className="polaroid" style={{ ['--tilt' as string]: `${tilts[i % tilts.length]}deg` }}>
+              <img src={imageUrl(m.image) ?? undefined} alt={m.imageAlt ?? ''} loading="lazy" />
             </li>
           ))}
         </ul>

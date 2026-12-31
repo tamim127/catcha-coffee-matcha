@@ -4,7 +4,8 @@
 .about .h-hero .eyebrow {
   font-size: 0.8rem;
 }
-.a-hero__script {
+.a-hero__script,
+.about .h-hero__title .script {
   display: block;
   color: var(--olive);
   font-size: 1.45em;

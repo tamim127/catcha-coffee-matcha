@@ -3,9 +3,14 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { siteConfig } from '../data/siteConfig';
+import { useSettings } from '../wix/content';
+import { imageUrl } from '../wix/media';
 import { getLenis, scrollToTarget } from '../motion/lenis';
 import { Interactions } from '../motion/Interactions';
+import { Lightbox } from './Lightbox';
+
+/** The bundled logo is the fallback while the CMS value is unavailable. */
+const FALLBACK_LOGO = '/images/catcha-logo.png';
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -15,13 +20,20 @@ const links = [
 ];
 
 /* Pages whose hero is a full-bleed photo: the header sits over it. */
-const overlayPages = ['/', '/about', '/menu-services', '/contact'];
+const overlayPages = ['/', '/menu-services', '/about', '/contact'];
 
 function Wordmark({ onClick }: { onClick?: () => void }) {
+  const { brandName = 'Catcha', descriptor = 'Coffee & Matcha', logo } = useSettings();
   return (
-    <Link to="/" className="wordmark" aria-label="Catcha Coffee & Matcha, home" onClick={onClick}>
-      <span className="wordmark__name">Catcha</span>
-      <span className="wordmark__sub">Coffee &amp; Matcha</span>
+    <Link to="/" className="wordmark" aria-label={`${brandName} ${descriptor}, home`} onClick={onClick}>
+      <img
+        className="wordmark__logo"
+        src={imageUrl(logo) ?? FALLBACK_LOGO}
+        alt={brandName}
+        width={608}
+        height={376}
+        decoding="async"
+      />
     </Link>
   );
 }
@@ -36,6 +48,7 @@ export function Layout() {
   const curtain = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLDivElement>(null);
   const overlay = overlayPages.includes(pathname);
+  const settings = useSettings();
 
   const prevPath = useRef<string | null>(null);
 
@@ -110,9 +123,9 @@ export function Layout() {
       if (url.pathname !== window.location.pathname || url.hash.length < 2) return;
       const el = document.getElementById(url.hash.slice(1));
       if (!el) return;
+      // Under HashRouter the URL hash holds the route, so an in-page anchor must not touch it.
       if (a.getAttribute('href')!.startsWith('#')) {
         e.preventDefault();
-        history.replaceState(history.state, '', url.hash);
       } else if (url.hash !== window.location.hash) {
         return; // the router will change the hash and the effect above scrolls
       }
@@ -139,7 +152,14 @@ export function Layout() {
       </a>
 
       <div className="route-curtain" ref={curtain} aria-hidden="true">
-        <span className="route-curtain__mark">Catcha</span>
+        <img
+          className="route-curtain__logo"
+          src={imageUrl(settings.logo) ?? FALLBACK_LOGO}
+          alt=""
+          width={608}
+          height={376}
+          decoding="async"
+        />
       </div>
 
       <header className={headerClass}>
@@ -154,8 +174,8 @@ export function Layout() {
                     {l.label} <ChevronDown size={14} aria-hidden="true" />
                   </NavLink>
                   <div className="nav__menu">
-                    <Link to="/menu-services#menu">Our menu</Link>
-                    <Link to="/menu-services#services">Catering services</Link>
+                    <Link to="/menu-services">Our menu</Link>
+                    <Link to="/menu-services">Catering services</Link>
                   </div>
                 </div>
               ) : (
@@ -166,7 +186,7 @@ export function Layout() {
             )}
           </nav>
           <div className="site-header__right">
-            <Link className="btn btn--sm" to="/contact#inquiry">
+            <Link className="btn btn--sm" to="/contact">
               Request a Quote <span className="arrow" aria-hidden="true">→</span>
             </Link>
           </div>
@@ -202,12 +222,20 @@ export function Layout() {
           ))}
         </nav>
         <div className="mobile-nav__foot" style={{ ['--i' as string]: links.length }}>
-          <Link className="btn" to="/contact#inquiry" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
+          <Link className="btn" to="/contact" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
             Request a Quote <ArrowRight size={16} aria-hidden="true" />
           </Link>
-          <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} className="mobile-nav__ig">
-            <Instagram size={18} aria-hidden="true" /> @catcha.sa
-          </a>
+          {settings.instagramUrl && (
+            <a
+              href={settings.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={open ? 0 : -1}
+              className="mobile-nav__ig"
+            >
+              <Instagram size={18} aria-hidden="true" /> {settings.instagramHandle}
+            </a>
+          )}
         </div>
       </div>
 
@@ -217,12 +245,13 @@ export function Layout() {
 
       <Footer />
       <Interactions />
+      <Lightbox />
     </>
   );
 }
 
 function Footer() {
-  const { contact } = siteConfig;
+  const settings = useSettings();
   return (
     <footer className="site-footer">
       <div className="container">
@@ -231,7 +260,7 @@ function Footer() {
             <Wordmark />
           </div>
           <div>
-            <h4>Quick Links</h4>
+            <h2 className="site-footer__h">Quick Links</h2>
             <ul>
               {links.map((l) => (
                 <li key={l.to}>
@@ -241,62 +270,73 @@ function Footer() {
             </ul>
           </div>
           <div>
-            <h4>Services</h4>
+            <h2 className="site-footer__h">Services</h2>
             <ul>
               <li>
-                <Link to="/menu-services#services">Event Catering</Link>
+                <Link to="/menu-services">Event Catering</Link>
               </li>
               <li>
-                <Link to="/menu-services#services">Beverage Bar Setup</Link>
+                <Link to="/menu-services">Beverage Bar Setup</Link>
               </li>
               <li>
-                <Link to="/menu-services#services">Weddings</Link>
+                <Link to="/menu-services">Weddings</Link>
               </li>
               <li>
-                <Link to="/menu-services#services">Private Events</Link>
+                <Link to="/menu-services">Private Events</Link>
               </li>
               <li>
-                <Link to="/menu-services#services">Brand Activations</Link>
+                <Link to="/menu-services">Brand Activations</Link>
               </li>
             </ul>
           </div>
           <div>
-            <h4>Let's Connect</h4>
+            <h2 className="site-footer__h">Let's Connect</h2>
             <ul className="site-footer__contact">
-              {contact.email && (
+              {settings.email && (
                 <li>
                   <Mail size={15} aria-hidden="true" />
-                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                  <a href={`mailto:${settings.email}`}>{settings.email}</a>
                 </li>
               )}
-              {contact.phone && (
+              {settings.phone && (
                 <li>
                   <Phone size={15} aria-hidden="true" />
-                  <a href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a>
+                  <a href={`tel:${settings.phone.replace(/\s/g, '')}`}>{settings.phone}</a>
                 </li>
               )}
-              {contact.location && (
+              {settings.location && (
                 <li>
                   <MapPin size={15} aria-hidden="true" />
-                  {contact.location}
+                  {settings.location}
                 </li>
               )}
-              <li>
-                <Instagram size={15} aria-hidden="true" />
-                <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer">
-                  @catcha.sa
-                </a>
-              </li>
+              {settings.instagramUrl && (
+                <li>
+                  <Instagram size={15} aria-hidden="true" />
+                  <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">
+                    {settings.instagramHandle}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
           <div className="socials">
-            <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Catcha on Instagram">
-              <Instagram size={18} aria-hidden="true" />
-            </a>
+            {settings.instagramUrl && (
+              <a
+                href={settings.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${settings.brandName ?? 'Catcha'} on Instagram`}
+              >
+                <Instagram size={18} aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
         <div className="site-footer__bottom">
-          <span>© {new Date().getFullYear()} Catcha Coffee &amp; Matcha. All rights reserved.</span>
+          <span>
+            © {new Date().getFullYear()} {settings.footerNote}
+          </span>
           <button type="button" className="to-top" onClick={() => scrollToTarget(0)}>
             Back to top <span aria-hidden="true">↑</span>
           </button>

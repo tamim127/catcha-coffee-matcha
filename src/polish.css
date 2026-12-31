@@ -278,10 +278,10 @@ img {
   pointer-events: none;
   clip-path: inset(0% 0% 100% 0%);
 }
-.route-curtain__mark {
-  font-family: var(--script);
-  font-size: clamp(4rem, 12vw, 8rem);
-  color: #d0457c;
+.route-curtain__logo {
+  height: clamp(110px, 22vw, 200px);
+  max-width: 80vw;
+  object-fit: contain;
 }
 
 /* ---------- Cursor ring (desktop only) ---------- */
@@ -533,7 +533,8 @@ img {
     display: inline-block;
     padding: 7px 0;
   }
-  .site-footer h4 {
+  .site-footer h4,
+.site-footer .site-footer__h {
     font-size: 0.75rem;
   }
   .site-footer .socials {
@@ -588,4 +589,149 @@ img {
 }
 .collection-card__kicker {
   font-size: 0.7rem;
+}
+
+/* Boot screen: shown while the Wix CMS content loads */
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 24px;
+  text-align: center;
+  background: var(--pink, #f6d9e4);
+}
+.boot-screen__logo {
+  width: auto;
+  height: clamp(110px, 22vw, 200px);
+  max-width: 80vw;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 18px rgba(184, 51, 106, 0.28));
+  animation: boot-float 2.4s ease-in-out infinite;
+}
+.boot-screen--error .boot-screen__logo {
+  animation: none;
+}
+.boot-screen__bar {
+  position: relative;
+  width: clamp(120px, 18vw, 200px);
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(58, 35, 25, 0.14);
+}
+.boot-screen__bar span {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--matcha, #789b43);
+  animation: boot-sweep 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.boot-screen p {
+  max-width: 34ch;
+  font-family: var(--sans);
+  color: var(--ink, #3b2430);
+}
+@keyframes boot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes boot-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-screen__logo,
+  .boot-screen__bar span {
+    animation: none;
+  }
+  .boot-screen__bar span {
+    transform: translateX(60%);
+  }
+}
+
+/* CMS headings render accents as <em>; keep the closing band's italic styling */
+.h-cta__inner h2 em {
+  font-style: italic;
+}
+
+.boot-screen .btn {
+  margin-top: 4px;
+}
+.boot-screen__alt {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  color: var(--espresso);
+  text-decoration: underline;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 5vh 5vw;
+  background: rgba(28, 18, 22, 0.86);
+  cursor: zoom-out;
+  animation: lightbox-in 0.25s ease-out;
+}
+.lightbox__img {
+  max-width: 100%;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  cursor: default;
+}
+.lightbox__close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--espresso);
+  cursor: pointer;
+}
+.lightbox__close:focus-visible {
+  outline: 3px solid var(--pink, #e88bb0);
+  outline-offset: 3px;
+}
+@keyframes lightbox-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightbox { animation: none; }
 }
